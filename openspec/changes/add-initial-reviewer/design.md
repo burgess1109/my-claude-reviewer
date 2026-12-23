@@ -172,7 +172,7 @@ Dockerfile 以明確的版本號安裝 Claude Code。升級是一次獨立的變
 
 ### 13. Image 與發布
 
-基底用 `node:22-slim`，安裝 git、curl、jq、ca-certificates 與指定版本的 Claude Code，並把所有目錄設為 git 的 safe.directory（CI 掛入的工作目錄擁有者通常與容器內的使用者不同）。Dockerfile 另有一個 `test` 階段，在與正式 image 相同的環境中加上 bats 與 shellcheck。以 GitHub Actions 建置並推送到 `ghcr.io/burgess1109/my-claude-reviewer`：主分支推 `latest`，`v*` 標籤推對應版本號。
+基底用 `node:22-slim`，安裝 git、curl、jq、ca-certificates 與指定版本的 Claude Code，並把所有目錄設為 git 的 safe.directory（CI 掛入的工作目錄擁有者通常與容器內的使用者不同）。Dockerfile 另有一個 `test` 階段，在與正式 image 相同的環境中加上 bats 與 shellcheck。以 GitHub Actions 建置並推送到 `ghcr.io/burgess1109/my-claude-reviewer`：只在建立 `v*` 標籤時發布，同時推對應的版本號與 `latest`；主分支的推送與 PR 只跑測試。
 
 ## Risks / Trade-offs
 

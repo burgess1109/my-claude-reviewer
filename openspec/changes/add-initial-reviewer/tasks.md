@@ -86,6 +86,7 @@
 - [x] 10.15 沒有回報 findings 時印出 Claude 最後的回覆與被拒絕的工具呼叫；認證失敗時直接指出是 Claude token 的問題
 - [x] 10.16 以 `--json-schema` 要求結構化的結果（實測發現 skill 在容器內以非互動模式執行時只以文字回覆，沒有呼叫回報工具）；解析時接受 `StructuredOutput` 與 `ReportFindings` 兩種來源；錄製真實輸出作為測試資料，並以真實的 Claude 確認 findings 為指定語系
 - [x] 10.17 在容器內以真實的 token 對先前失敗的 PR 重新執行，確認能產生留言
+- [x] 10.18 Image 改為只在建立 `v*` 標籤時發布（版本號與 `latest`），主分支的推送只跑測試
 
 ## Workflow follow-up
 

@@ -171,6 +171,15 @@ make build   # 建置正式 image
 
 測試使用假的 `claude` 與 `curl`，不需要真實的 token。`tests/fixtures/real-medium.jsonl` 與 `tests/fixtures/real-structured.jsonl` 是從真實執行錄下並去識別化的輸出。
 
+### 發布 image
+
+Image 只在建立 `v` 開頭的版本標籤時建置並發布到 `ghcr.io/burgess1109/my-claude-reviewer`，同時更新對應的版本號（例如 `1.2.0`）與 `latest`。推送到 `main` 或發 PR 只會執行測試。
+
+```bash
+git tag v1.2.0
+git push origin v1.2.0
+```
+
 ### 升級 Claude Code
 
 Claude Code 的版本固定在 `Dockerfile` 的 `CLAUDE_CODE_VERSION`。Code-review 回報結果的格式不是公開的穩定介面，升級時請：

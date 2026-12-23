@@ -36,15 +36,15 @@ Image 的進入點 SHALL 在沒有引數時直接執行 review；引數為 MR／
 - **THEN** 系統以本機模式審查該 MR／PR
 
 ### Requirement: Image 自動建置與發布
-Repo 的主分支有變更時，系統 SHALL 自動建置 image 並以 `latest` 標籤發布到 GitHub Container Registry；建立版本標籤時 SHALL 另外發布對應的版本號標籤。
-
-#### Scenario: 合併到主分支
-- **WHEN** 變更合併到主分支
-- **THEN** registry 上的 `latest` 標籤更新為新建置的 image
+建立版本標籤（`v` 開頭）時，系統 SHALL 自動建置 image，並以對應的版本號標籤與 `latest` 標籤發布到 GitHub Container Registry。主分支的一般變更 MUST NOT 觸發發布。
 
 #### Scenario: 建立版本標籤
 - **WHEN** 建立 git 標籤 `v1.2.0`
-- **THEN** registry 上出現 `1.2.0` 標籤的 image
+- **THEN** registry 上出現 `1.2.0` 標籤的 image，且 `latest` 標籤指向同一個 image
+
+#### Scenario: 合併到主分支
+- **WHEN** 變更合併到主分支但沒有建立版本標籤
+- **THEN** 系統執行測試，但不發布 image
 
 ### Requirement: 提供五種情境的使用範例
 Repo SHALL 為本機執行、GitHub Actions、GitLab CI、Drone 與 Woodpecker 各提供一份可直接套用的設定範例，並在文件中標示各情境是否已實際驗證。
