@@ -1,0 +1,17 @@
+{
+  "title": "Claude Code Review",
+  "no_findings": "沒有發現需要修改的地方。",
+  "group_important": "這次變更造成的問題",
+  "group_pre_existing": "既有問題",
+  "group_nit": "小問題",
+  "group_other": "其他",
+  "failure_scenario": "失敗情境",
+  "generated": "由 Claude Code 的 code-review 自動產生，請自行判斷後採用。",
+  "effort": "等級",
+  "model": "模型",
+  "cost": "估算用量",
+  "cost_note": "依 API 定價換算，非實際扣款",
+  "cost_unknown": "無法取得",
+  "commit": "commit",
+  "truncated": "內容超過留言的長度上限，以上為截斷後的結果；完整內容請見執行紀錄。"
+}

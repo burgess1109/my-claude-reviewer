@@ -1,0 +1,17 @@
+# 加到被審查專案的 .gitlab-ci.yml
+# 需要的 CI/CD 變數（勾選 Masked，不要勾 Protected）：
+#   CLAUDE_CODE_OAUTH_TOKEN  claude setup-token 產生的 token
+#   GITLAB_TOKEN             具 api scope 的 access token，用來留言
+claude-review:
+  image: ghcr.io/burgess1109/my-claude-reviewer:latest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    # 需要完整歷史才能和目標分支比較。
+    GIT_DEPTH: 0
+    REVIEW_MODEL: sonnet
+    REVIEW_EFFORT: medium
+    REVIEW_LANGUAGE: zh-TW
+  script:
+    - review
+  allow_failure: true

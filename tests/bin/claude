@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# 測試用的假 claude：記錄收到的引數與環境，輸出指定的串流 JSON。
+log="$FAKE_LOG_DIR"
+echo call >> "$log/claude.calls"
+printf '%s\n' "$@" > "$log/claude.args"
+pwd > "$log/claude.cwd"
+git status --porcelain > "$log/claude.git_status" 2> /dev/null || true
+git rev-parse HEAD > "$log/claude.git_head" 2> /dev/null || true
+git diff --name-only origin/HEAD...HEAD > "$log/claude.git_range" 2> /dev/null || echo "range-error" > "$log/claude.git_range"
+env | cut -d= -f1 | sort > "$log/claude.env_names"
+env > "$log/claude.env_full"
+if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then echo yes > "$log/claude.token_in_env"; fi
+if [ -n "${FAKE_CLAUDE_STREAM:-}" ]; then cat "$FAKE_CLAUDE_STREAM"; fi
+if [ -n "${FAKE_CLAUDE_STDERR:-}" ]; then echo "$FAKE_CLAUDE_STDERR" >&2; fi
+exit "${FAKE_CLAUDE_EXIT:-0}"

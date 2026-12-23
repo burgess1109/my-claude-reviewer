@@ -1,0 +1,17 @@
+{
+  "title": "Claude Code Review",
+  "no_findings": "No issues found.",
+  "group_important": "Issues introduced by this change",
+  "group_pre_existing": "Pre-existing issues",
+  "group_nit": "Nits",
+  "group_other": "Other",
+  "failure_scenario": "Failure scenario",
+  "generated": "Generated automatically by Claude Code's code-review. Use your own judgment before acting on it.",
+  "effort": "Effort",
+  "model": "Model",
+  "cost": "Estimated usage",
+  "cost_note": "converted at API prices, not an actual charge",
+  "cost_unknown": "unavailable",
+  "commit": "commit",
+  "truncated": "The review exceeds the comment length limit and was truncated here; see the job log for the full text."
+}

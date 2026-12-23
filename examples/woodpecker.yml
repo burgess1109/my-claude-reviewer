@@ -1,0 +1,24 @@
+# 放在被審查專案的 .woodpecker/claude-review.yml
+# 需要的 secret：claude_token、platform_token
+when:
+  - event: pull_request
+
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      # 需要完整歷史才能和目標分支比較。
+      partial: false
+      depth: 0
+
+steps:
+  - name: claude-review
+    image: ghcr.io/burgess1109/my-claude-reviewer:latest
+    settings:
+      claude_token:
+        from_secret: claude_token
+      platform_token:
+        from_secret: platform_token
+      model: sonnet
+      effort: medium
+      language: zh-TW

@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# my-claude-reviewer：以 Claude Code 的 code-review skill 審查一個 MR／PR，並把結果留言回去。
+set -euo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+RV_HOME="${RV_HOME:-$(cd "$(dirname "$SELF")/.." && pwd)}"
+
+# shellcheck source=lib/common.sh
+. "$RV_HOME/lib/common.sh"
+# shellcheck source=lib/config.sh
+. "$RV_HOME/lib/config.sh"
+# shellcheck source=lib/core.sh
+. "$RV_HOME/lib/core.sh"
+# shellcheck source=lib/render.sh
+. "$RV_HOME/lib/render.sh"
+for _file in "$RV_HOME"/lib/platform/*.sh "$RV_HOME"/lib/context/*.sh; do
+  # shellcheck source=/dev/null
+  . "$_file"
+done
+
+usage() {
+  cat >&2 << 'USAGE'
+用法：
+  review <MR 或 PR 的網址>    本機模式，由工具自行取得程式碼
+  review                      在 GitHub Actions、GitLab CI、Drone 或 Woodpecker 的 MR／PR 流程中執行
+
+必要的環境變數：
+  CLAUDE_CODE_OAUTH_TOKEN     claude setup-token 產生的 token
+  REVIEW_PLATFORM_TOKEN       留言用的 Git 平台 token（或 GITHUB_TOKEN／GITLAB_TOKEN）
+
+選填：
+  REVIEW_MODEL      預設 sonnet
+  REVIEW_EFFORT     low、medium、high、xhigh、max，預設 medium
+  REVIEW_LANGUAGE   語系代碼，預設 zh-TW
+  REVIEW_DRY_RUN    true 時只輸出內容，不留言
+USAGE
+}
+
+cleanup() {
+  core_restore
+  [ -n "${RV_TMP:-}" ] && rm -rf "$RV_TMP"
+}
+
+main() {
+  case "${1:-}" in
+    -h | --help) usage; exit 0 ;;
+  esac
+
+  config_load
+  config_validate
+
+  umask 077
+  RV_TMP="$(mktemp -d)"
+  RV_RESTORE_HEAD=""
+  RV_RESTORE_ORIGIN_HEAD=""
+  RV_WORKDIR="$PWD"
+  RV_COST=""
+  trap cleanup EXIT
+
+  # 各情境的載入會先略過不需要審查的事件，之後才檢查 Claude token。
+  if [ $# -gt 0 ]; then
+    [[ "$1" =~ ^https?:// ]] || { usage; die "無法辨識的引數：$1"; }
+    config_require_claude_token
+    context_load_local "$1"
+  elif [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+    context_load_github_actions
+  elif [ "${GITLAB_CI:-}" = "true" ]; then
+    context_load_gitlab_ci
+  elif [ "${CI:-}" = "woodpecker" ]; then
+    context_load_woodpecker
+  elif [ "${DRONE:-}" = "true" ]; then
+    context_load_drone
+  else
+    usage
+    die "無法辨識執行情境：請傳入 MR／PR 的網址，或在支援的 CI 中執行"
+  fi
+  require_context
+  config_require_claude_token
+
+  config_resolve_platform_token
+  [ "$REVIEW_DRY_RUN" = true ] || config_require_platform_token
+
+  log "情境：$RV_CONTEXT｜平台：$RV_PLATFORM｜$RV_PROJECT #$RV_NUMBER ${RV_TITLE:-}"
+
+  core_prepare
+  core_run
+
+  local comment="$RV_TMP/comment.md"
+  render_comment "$RV_TMP/findings.json" "$comment"
+
+  if [ "$REVIEW_DRY_RUN" = true ]; then
+    cat "$comment"
+    log "dry-run：沒有留言"
+    return 0
+  fi
+
+  if ! "${RV_PLATFORM}_post_comment" "$comment"; then
+    [ -s "$RV_TMP/post.response" ] && cat "$RV_TMP/post.response" >&2
+    printf '\n' >&2
+    cat "$comment"
+    die "留言失敗，review 內容已輸出在上方"
+  fi
+  log "已將 review 留言到 $RV_PROJECT #$RV_NUMBER"
+}
+
+main "$@"

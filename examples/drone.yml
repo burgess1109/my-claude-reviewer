@@ -1,0 +1,25 @@
+# 加到被審查專案的 .drone.yml
+# 需要的 secret：claude_token、platform_token
+# Git 平台不是 github.com 或 gitlab.com 時，要用 platform 指定 github 或 gitlab。
+kind: pipeline
+type: docker
+name: claude-review
+
+trigger:
+  event:
+    - pull_request
+
+# 需要完整歷史才能和目標分支比較。Drone 預設的 clone 不限制深度；
+# 若自訂了 clone 步驟，不要設定 depth。
+steps:
+  - name: claude-review
+    image: ghcr.io/burgess1109/my-claude-reviewer:latest
+    settings:
+      claude_token:
+        from_secret: claude_token
+      platform_token:
+        from_secret: platform_token
+      model: sonnet
+      effort: medium
+      language: zh-TW
+      # platform: gitlab

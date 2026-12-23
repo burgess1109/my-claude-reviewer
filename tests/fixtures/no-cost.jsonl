@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"ReportFindings","input":{"level":"low","findings":[{"file":"a.py","line":1,"severity":"important","short_summary":"bug","summary":"a bug","failure_scenario":"boom"}]}}]}}
+{"type":"result","subtype":"success","is_error":false,"result":"ok"}

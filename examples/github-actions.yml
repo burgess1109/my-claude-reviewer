@@ -1,0 +1,33 @@
+# 放在被審查專案的 .github/workflows/claude-review.yml
+# 需要的 secret：CLAUDE_CODE_OAUTH_TOKEN
+name: claude-review
+
+on:
+  pull_request:
+
+jobs:
+  review:
+    # 不處理 fork 來的 PR。
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    container:
+      image: ghcr.io/burgess1109/my-claude-reviewer:latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 審查 PR 本身的 commit，並取得完整歷史。
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          # 不把 token 留在 .git/config（Claude 可以讀取工作目錄中的檔案）。
+          persist-credentials: false
+      - run: review
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_MODEL: sonnet
+          REVIEW_EFFORT: medium
+          REVIEW_LANGUAGE: zh-TW

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# 測試用的假 curl：記錄請求的方法、網址、標頭與送出的內容，回傳指定的內容與狀態。
+log="$FAKE_LOG_DIR"
+n=$(($(cat "$log/curl.count" 2> /dev/null || echo 0) + 1))
+echo "$n" > "$log/curl.count"
+printf '%s\n' "$*" >> "$log/curl.rawargs"
+method=GET
+out=""
+url=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --request | -X) method="$2"; shift 2 ;;
+    -o | --output) out="$2"; shift 2 ;;
+    -H | --header)
+      case "$2" in
+        @*) cat "${2#@}" >> "$log/curl.$n.headers" ;;
+        *) echo "$2" >> "$log/curl.$n.headers" ;;
+      esac
+      shift 2
+      ;;
+    --data | --data-binary) cp "${2#@}" "$log/curl.$n.data"; shift 2 ;;
+    --data-urlencode) cp "${2#*@}" "$log/curl.$n.data"; shift 2 ;;
+    -*) shift ;;
+    *) url="$1"; shift ;;
+  esac
+done
+echo "$method $url" >> "$log/curl.calls"
+if [ "$method" = GET ]; then
+  body="${FAKE_CURL_GET_BODY:-}"
+  code="${FAKE_CURL_GET_EXIT:-0}"
+else
+  body="${FAKE_CURL_POST_BODY:-}"
+  code="${FAKE_CURL_POST_EXIT:-0}"
+fi
+if [ -n "$body" ]; then
+  if [ -n "$out" ]; then cp "$body" "$out"; else cat "$body"; fi
+elif [ -n "$out" ]; then
+  : > "$out"
+fi
+exit "$code"

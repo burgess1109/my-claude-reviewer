@@ -1,0 +1,4 @@
+not json at all
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"ReportFindings","input":{"findings":[{"file":"old.py","summary":"superseded"}]}}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"ReportFindings","input":{"findings":[{"file":"new.py","line":9,"severity":"nit","summary":"final report"}]}}]}}
+{"type":"result","subtype":"error_during_execution","is_error":true,"total_cost_usd":0.01,"result":"failed"}

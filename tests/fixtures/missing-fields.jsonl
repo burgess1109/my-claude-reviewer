@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"ReportFindings","input":{"findings":[{"file":"a.py","summary":"only file and summary"},{"file":"b.py","line":3,"summary":"second item","short_summary":"second"}]}}]}}
+{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0.5,"result":"ok"}
