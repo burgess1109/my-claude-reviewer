@@ -120,8 +120,8 @@ Review 的內文由 Claude 以 `REVIEW_LANGUAGE` 指定的語言撰寫，任何�
 | 情境 | 範例 | 驗證狀態 |
 |---|---|---|
 | 本機執行 | [`examples/local.sh`](examples/local.sh) | 已實測（gitlab.com 的 MR 與 github.com 的 PR，2026-12） |
-| GitHub Actions | [`examples/github-actions.yml`](examples/github-actions.yml) | 未實測 |
-| GitLab CI | [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml) | 未實測 |
+| GitHub Actions | [`examples/github-actions.yml`](examples/github-actions.yml) | 已實測（github.com 的私有 repo，2026-12） |
+| GitLab CI | [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml) | 已實測（gitlab.com 的代管 runner，2026-12） |
 | Drone | [`examples/drone.yml`](examples/drone.yml) | 未實測 |
 | Woodpecker | [`examples/woodpecker.yml`](examples/woodpecker.yml) | 未實測 |
 

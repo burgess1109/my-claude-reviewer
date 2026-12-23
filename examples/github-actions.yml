@@ -16,7 +16,7 @@ jobs:
     container:
       image: ghcr.io/burgess1109/my-claude-reviewer:latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # 審查 PR 本身的 commit，並取得完整歷史。
           ref: ${{ github.event.pull_request.head.sha }}
