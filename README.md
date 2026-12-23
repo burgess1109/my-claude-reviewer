@@ -125,7 +125,14 @@ Review 的內文由 Claude 以 `REVIEW_LANGUAGE` 指定的語言撰寫，任何�
 | Drone | [`examples/drone.yml`](examples/drone.yml) | 未實測 |
 | Woodpecker | [`examples/woodpecker.yml`](examples/woodpecker.yml) | 未實測 |
 
-「已實測」表示在真實環境中完成審查並成功留言。「未實測」表示該情境只通過以模擬環境變數進行的自動化測試，尚未在真實環境執行過。自架的 GitLab 與 GitHub Enterprise 尚未實測。
+「已實測」表示在真實環境中完成審查並成功留言。「未實測」表示該情境只通過以模擬環境變數進行的自動化測試，尚未在真實環境執行過。
+
+下列行為只通過自動化測試，尚未在真實環境驗證：
+
+- 自架的 GitLab 與 GitHub Enterprise Server。
+- GitHub Enterprise Cloud 的 `*.ghe.com` 主機（API 位址依 GitHub 文件使用 `https://api.<tenant>.ghe.com`）。
+- GitLab 上斜線指令的轉義：實測的 MR 沒有產生含行首斜線指令的 findings。
+- `xhigh` 與 `max` 等級。
 
 共同的注意事項：
 
@@ -170,6 +177,34 @@ make build   # 建置正式 image
 ```
 
 測試使用假的 `claude` 與 `curl`，不需要真實的 token。`tests/fixtures/real-medium.jsonl` 與 `tests/fixtures/real-structured.jsonl` 是從真實執行錄下並去識別化的輸出。
+
+### 開發流程
+
+這個專案以 [OpenSpec](https://github.com/Fission-AI/OpenSpec) 管理規格：`openspec/specs/` 是目前行為的依據，進行中與已封存的變更在 `openspec/changes/`。規格描述的是使用者看得到的行為，不是程式的寫法。
+
+判斷要不要先提案，只問一件事：這個修改會不會讓某條規格的 Requirement 或 Scenario 需要新增、修改或刪除？
+
+需要先提案（proposal、spec、design、tasks），再實作：
+
+- 新增或改變參數：名稱、預設值、驗證規則。
+- 新增執行情境或 Git 平台。
+- 留言的結構改變：分組方式、顯示的欄位、留言的方式。
+- Claude 可用的工具範圍或安全措施改變，放寬或收緊都算。
+- 什麼情況略過、什麼情況失敗，以及結束狀態的改變。
+- Image 的進入點行為或發布方式改變。
+
+不需要提案，直接修改：
+
+- 修正 bug，讓行為回到規格已經寫明的樣子。
+- 重構、調整錯誤訊息的文字、補測試。
+- README、範例設定、註解。
+- CI 與相依套件的維護。
+- 新增一個語系的留言固定文字（`templates/<語系>.json`）。
+- 升級 Claude Code 的版本且行為不變時，依下方的升級步驟進行。
+
+修正 bug 時若發現規格沒寫到或寫錯，就不是單純的修正：要連規格一起改，開一個小的變更。
+
+不論哪一種，提交前都要通過 `make test` 與 `make lint`；規格寫到的行為要有對應的測試。
 
 ### 發布 image
 
